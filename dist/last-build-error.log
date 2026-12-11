@@ -1,3 +1,8 @@
-Run ID: 48717338744
+Run ID: 48719535889
 Job: compile-desktop
-error: could not find `Cargo.toml` in `/home/runner/work/claim_tracer/claim_tracer` or any parent directory
+Unpacked uploaded_project.zip -> located Cargo.toml at: claim_tracer
+    Updating crates.io index
+error: failed to select a version for the requirement `db = "*"`
+  version 0.3.2 is yanked
+location searched: crates.io index
+required by package `claim_tracer v0.1.0 (/home/runner/work/claim_tracer/claim_tracer)`

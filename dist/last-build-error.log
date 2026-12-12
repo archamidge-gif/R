@@ -1,122 +1,28 @@
-Run ID: 48842901472
-Job: compile-desktop
-  Downloaded x11rb-protocol v0.13.2
-  Downloaded zune-core v0.5.4
-  Downloaded zlib-rs v0.6.9
-  Downloaded zune-jpeg v0.5.15
-   Compiling bitflags v2.13.2
-   Compiling log v0.4.35
-   Compiling smallvec v1.16.6
-   Compiling syn v3.0.10
-   Compiling rustix v1.1.6
-   Compiling linux-raw-sys v0.12.1
-   Compiling libloading v0.8.9
-   Compiling find-msvc-tools v0.1.18
-   Compiling cc v1.14.0
-   Compiling synstructure v0.14.0
-   Compiling dlib v0.5.3
-   Compiling stable_deref_trait v1.2.1
-   Compiling wayland-sys v0.31.11
-   Compiling zerofrom-derive v0.1.8
-   Compiling yoke-derive v0.8.4
-   Compiling wayland-backend v0.3.17
-   Compiling zerovec-derive v0.11.7
-   Compiling zerofrom v0.1.8
-   Compiling displaydoc v0.2.7
-   Compiling yoke v0.8.4
-   Compiling memchr v2.8.4
-   Compiling scoped-tls v1.0.1
-   Compiling downcast-rs v1.2.1
-   Compiling zerovec v0.11.9
-   Compiling wayland-client v0.31.15
-   Compiling autocfg v1.5.1
-   Compiling quick-xml v0.41.0
-   Compiling cfg_aliases v0.2.2
-   Compiling bytemuck_derive v1.12.1
-   Compiling tinystr v0.8.5
-   Compiling icu_locale_core v2.4.0
-   Compiling wayland-scanner v0.31.11
-   Compiling bytemuck v1.25.2
-   Compiling potential_utf v0.1.6
-   Compiling zerotrie v0.2.5
-   Compiling polling v3.12.0
-   Compiling tracing-core v0.1.37
-   Compiling simd-adler32 v0.3.10
-   Compiling khronos_api v3.1.0
-   Compiling tracing v0.1.44
-   Compiling icu_provider v2.4.0
-   Compiling icu_collections v2.4.0
-   Compiling adler2 v2.0.1
-   Compiling serde_core v1.0.230
-   Compiling crc32fast v1.5.6
-   Compiling ahash v0.8.17
-   Compiling wayland-protocols v0.32.13
-   Compiling parking_lot_core v0.9.12
-   Compiling num-traits v0.2.19
-   Compiling syn v2.0.119
-   Compiling ttf-parser v0.25.1
-   Compiling cursor-icon v1.2.0
-   Compiling xkeysym v0.2.1
-   Compiling thiserror v1.0.69
-   Compiling rustix v0.38.44
-   Compiling xml-rs v0.8.29
-   Compiling gl_generator v0.14.0
-   Compiling owned_ttf_parser v0.25.3
-   Compiling thiserror-impl v1.0.69
-   Compiling icu_normalizer v2.4.0
-   Compiling icu_properties v2.4.0
-   Compiling parking_lot v0.12.5
-   Compiling miniz_oxide v0.9.1
-   Compiling emath v0.31.1
-   Compiling thiserror v2.0.21
-   Compiling linux-raw-sys v0.4.15
-   Compiling ab_glyph_rasterizer v0.1.10
-   Compiling ab_glyph v0.2.33
-   Compiling ecolor v0.31.1
-   Compiling flate2 v1.1.11
-   Compiling idna_adapter v1.2.2
-   Compiling glutin_egl_sys v0.7.1
-   Compiling miniz_oxide v0.8.9
-   Compiling calloop v0.14.5
-   Compiling fdeflate v0.3.7
+Run ID: 48911670621
+Job: compile-android-apk
+Unpacked uploaded_project.zip -> located Cargo.toml at: invisible-scribe
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded cargo-ndk v4.1.2
+     Ignored package `cargo-ndk v4.1.2` is already installed, use --force to override
+    Building arm64-v8a (aarch64-linux-android)
+    Updating crates.io index
+     Locking 355 packages to highest Rust 1.100.1 compatible versions
+      Adding eframe v0.31.1 (available: v0.38.0)
+      Adding egui v0.31.1 (available: v0.38.0)
+      Adding jni v0.21.1 (available: v0.22.4)
+      Adding toml v0.8.23 (available: v1.2.3+spec-1.1.0)
+   Compiling android-activity v0.6.1
    Compiling winit v0.30.13
-   Compiling thiserror-impl v2.0.21
-   Compiling serde_derive v1.0.230
-   Compiling profiling v1.0.18
-   Compiling nohash-hasher v0.2.0
-   Compiling raw-window-handle v0.6.2
-   Compiling smithay-client-toolkit v0.20.0
-   Compiling xcursor v0.3.12
-   Compiling slab v0.4.12
-   Compiling pxfm v0.2.1
-   Compiling epaint_default_fonts v0.31.1
-   Compiling epaint v0.31.1
-   Compiling serde v1.0.230
-   Compiling calloop v0.13.0
-   Compiling moxcms v0.8.2
-   Compiling wayland-cursor v0.31.14
-   Compiling png v0.18.1
-   Compiling calloop-wayland-source v0.4.2
-   Compiling idna v1.1.0
-   Compiling form_urlencoded v1.2.3
-   Compiling wayland-protocols-misc v0.3.12
-   Compiling wayland-protocols-wlr v0.3.12
-   Compiling wayland-protocols-experimental v20250721.0.1
-   Compiling xkbcommon-dl v0.4.2
-   Compiling wayland-csd-frame v0.3.0
-   Compiling gethostname v1.1.0
-   Compiling glutin v0.32.3
-   Compiling memoffset v0.9.1
-   Compiling memmap2 v0.9.12
-   Compiling smol_str v0.2.2
-   Compiling x11rb-protocol v0.13.2
-   Compiling byteorder-lite v0.1.0
-   Compiling dpi v0.1.2
-error: The platform you're compiling for is not supported by winit
-  --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/winit-0.30.13/src/platform_impl/mod.rs:78:1
-   |
-78 | compile_error!("The platform you're compiling for is not supported by winit");
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+error: The "game-activity" and "native-activity" features cannot be enabled at the same time
+   --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/android-activity-0.6.1/src/lib.rs:345:1
+    |
+345 | / compile_error!(
+346 | |     r#"The "game-activity" and "native-activity" features cannot be enabled at the same time"#
+347 | | );
+    | |_^
 
-error: could not compile `winit` (lib) due to 1 previous error
-warning: build failed, waiting for other jobs to finish...
+error: could not compile `android-activity` (lib) due to 1 previous error
+note: If the build failed due to a missing target, you can run this command:
+note: 
+note:     rustup target install aarch64-linux-android

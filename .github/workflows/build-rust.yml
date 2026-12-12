@@ -27,6 +27,10 @@ on:
         description: 'Android App Display Name (for android-apk)'
         required: false
         default: 'Rust Mobile App'
+      android_activity_mode:
+        description: 'Android Activity Backend (auto, native-activity, game-activity)'
+        required: false
+        default: 'auto'
 
 permissions:
   contents: write
@@ -651,34 +655,58 @@ jobs:
       - name: Prepare Android cdylib Crate & 16KB Page Alignment
         env:
           BIN_NAME: ${{ github.event.inputs.bin_name }}
+          ACTIVITY_MODE: ${{ github.event.inputs.android_activity_mode }}
         run: |
           set -o pipefail
           python3 - << 'PY' 2>&1 | tee -a build-output.log
           import os, re
 
           bin_name = re.sub(r'[^a-zA-Z0-9_]', '_', os.environ.get('BIN_NAME', 'rust_app'))
+          requested_mode = (os.environ.get('ACTIVITY_MODE') or 'auto').strip().lower()
           with open('Cargo.toml', 'r', encoding='utf-8') as f:
               toml = f.read()
 
-          # Ensure eframe uses android-native-activity if eframe is present
+          # Resolve activity backend: auto inspects Cargo.toml, otherwise honors explicit selection
+          if requested_mode == 'game-activity':
+              resolved_mode = 'game-activity'
+          elif requested_mode == 'native-activity':
+              resolved_mode = 'native-activity'
+          else:
+              if 'android-game-activity' in toml or '"game-activity"' in toml:
+                  resolved_mode = 'game-activity'
+              else:
+                  resolved_mode = 'native-activity'
+
+          winit_feat = 'android-game-activity' if resolved_mode == 'game-activity' else 'android-native-activity'
+          other_winit_feat = 'android-native-activity' if resolved_mode == 'game-activity' else 'android-game-activity'
+          aa_feat = 'game-activity' if resolved_mode == 'game-activity' else 'native-activity'
+          other_aa_feat = 'native-activity' if resolved_mode == 'game-activity' else 'game-activity'
+          print(f'CargoForge Android Activity backend: {resolved_mode} (requested: {requested_mode})')
+
+          # If user explicitly selected a backend, normalize conflicting activity feature flags
+          if requested_mode in ('game-activity', 'native-activity'):
+              toml = toml.replace(f'"{other_winit_feat}"', f'"{winit_feat}"')
+              toml = toml.replace(f'"{other_aa_feat}"', f'"{aa_feat}"')
+
+          # Ensure eframe uses the chosen Android activity feature if eframe is present
           has_eframe = re.search(r'^\s*eframe\s*=', toml, re.M) is not None
-          if has_eframe and 'android-native-activity' not in toml:
-              toml = re.sub(r'^\s*eframe\s*=\s*"([^"]+)"', r'eframe = { version = "\1", features = ["android-native-activity"] }', toml, flags=re.M)
+          if has_eframe and winit_feat not in toml:
+              toml = re.sub(r'^\s*eframe\s*=\s*"([^"]+)"', f'eframe = {{ version = "\\1", features = ["{winit_feat}"] }}', toml, flags=re.M)
 
           # Ensure [dependencies] section exists before adding Android deps
           if not re.search(r'^\s*\[dependencies\]\s*$', toml, re.M):
               toml = toml.rstrip() + '\n\n[dependencies]\n'
 
-          # Insert missing Android dependencies directly under [dependencies] (never under [lib])
+          # Insert missing Android dependencies directly under [dependencies] (never collide features)
           deps_to_add = []
-          if not re.search(r'^\s*android[-_]activity\s*=', toml, re.M):
-              deps_to_add.append('android-activity = { version = "0.6", features = ["native-activity"] }')
+          if not has_eframe and not re.search(r'^\s*android[-_]activity\s*=', toml, re.M):
+              deps_to_add.append(f'android-activity = {{ version = "0.6", features = ["{aa_feat}"] }}')
           if not re.search(r'^\s*log\s*=', toml, re.M):
               deps_to_add.append('log = "0.4"')
           if not re.search(r'^\s*android_logger\s*=', toml, re.M):
               deps_to_add.append('android_logger = "0.14"')
           if has_eframe and not re.search(r'^\s*winit\s*=', toml, re.M):
-              deps_to_add.append('winit = { version = "0.30", features = ["android-native-activity"] }')
+              deps_to_add.append(f'winit = {{ version = "0.30", features = ["{winit_feat}"] }}')
           if deps_to_add:
               toml = re.sub(
                   r'(^\s*\[dependencies\]\s*$)',
@@ -709,6 +737,7 @@ jobs:
           if gh_env:
               with open(gh_env, 'a', encoding='utf-8') as ef:
                   ef.write(f'ANDROID_LIB_NAME={actual_lib_name}\n')
+                  ef.write(f'ANDROID_ACTIVITY_MODE={resolved_mode}\n')
 
           with open('Cargo.toml', 'w', encoding='utf-8') as f:
               f.write(toml)
@@ -807,6 +836,8 @@ jobs:
           bin_name = re.sub(r'[^a-zA-Z0-9_]', '_', os.environ.get('ANDROID_LIB_NAME') or os.environ.get('BIN_NAME', 'rust_app'))
           pkg_id = os.environ.get('PKG_ID', 'com.erik.rustapp')
           app_label = os.environ.get('APP_LABEL', 'Rust Mobile App').replace('"', '\\"')
+          activity_mode = os.environ.get('ANDROID_ACTIVITY_MODE', 'native-activity')
+          is_game_activity = (activity_mode == 'game-activity')
 
           os.makedirs('android-wrapper/app/src/main', exist_ok=True)
           with open('android-wrapper/settings.gradle', 'w') as f:
@@ -817,6 +848,25 @@ jobs:
 
           with open('android-wrapper/gradle.properties', 'w') as f:
               f.write('android.useAndroidX=true\norg.gradle.jvmargs=-Xmx2048m\n')
+
+          extra_deps = ''
+          build_features = ''
+          if is_game_activity:
+              build_features = '\n              buildFeatures {\n                  prefab false\n              }'
+              extra_deps = '\n          dependencies {\n              implementation "androidx.appcompat:appcompat:1.7.0"\n              implementation "androidx.games:games-activity:3.0.5"\n          }'
+              pkg_dir = os.path.join('android-wrapper/app/src/main/java', *pkg_id.split('.'))
+              os.makedirs(pkg_dir, exist_ok=True)
+              with open(os.path.join(pkg_dir, 'MainActivity.java'), 'w') as f:
+                  f.write(f'''package {pkg_id};
+
+          import com.google.androidgamesdk.GameActivity;
+
+          public class MainActivity extends GameActivity {{
+              static {{
+                  System.loadLibrary("{bin_name}");
+              }}
+          }}
+          ''')
 
           with open('android-wrapper/app/build.gradle', 'w') as f:
               f.write(f'''plugins {{
@@ -831,7 +881,7 @@ jobs:
                   targetSdk 35
                   versionCode 1
                   versionName "1.0.0"
-              }}
+              }}{build_features}
               signingConfigs {{
                   release {{
                       storeFile file("../../signing/cargoforge-debug.jks")
@@ -846,20 +896,30 @@ jobs:
                       signingConfig signingConfigs.release
                   }}
               }}
-          }}
+          }}{extra_deps}
           ''')
+
+          has_code = 'true' if is_game_activity else 'false'
+          activity_name = '.MainActivity' if is_game_activity else 'android.app.NativeActivity'
+          theme_attr = '\n                      android:theme="@style/Theme.AppCompat.NoActionBar"' if is_game_activity else ''
 
           with open('android-wrapper/app/src/main/AndroidManifest.xml', 'w') as f:
               f.write(f'''<?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.TTS_SERVICE" />
+                  </intent>
+              </queries>
               <application
                   android:label="{app_label}"
-                  android:hasCode="false">
+                  android:hasCode="{has_code}">
                   <activity
-                      android:name="android.app.NativeActivity"
+                      android:name="{activity_name}"{theme_attr}
                       android:exported="true"
-                      android:configChanges="orientation|keyboardHidden|screenSize">
+                      android:windowSoftInputMode="adjustResize"
+                      android:configChanges="orientation|keyboardHidden|keyboard|screenSize|screenLayout|smallestScreenSize">
                       <meta-data android:name="android.app.lib_name" android:value="{bin_name}" />
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
